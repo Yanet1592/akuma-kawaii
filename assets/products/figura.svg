@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-labelledby="t d">
+  <title id="t">Figura Akuma Sakura</title>
+  <desc id="d">Máscara de demonio kawaii blanca con marcas rosas sobre una base de exhibición.</desc>
+  <defs>
+    <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f3760"/>
+      <stop offset="1" stop-color="#171b32"/>
+    </linearGradient>
+  </defs>
+  <circle cx="200" cy="188" r="142" fill="#e9a7ae" opacity="0.28"/>
+  <ellipse cx="200" cy="342" rx="92" ry="14" fill="#171b32" opacity="0.14"/>
+  <rect x="190" y="250" width="20" height="82" rx="4" fill="url(#fg)"/>
+  <ellipse cx="200" cy="338" rx="72" ry="13" fill="url(#fg)"/>
+  <ellipse cx="200" cy="332" rx="40" ry="7" fill="#e9a7ae" opacity="0.35"/>
+  <path d="M136 168l6-74 48 43h20l48-43 6 74c4 48-30 94-64 108-34-14-68-60-64-108Z" fill="#fbf4ec"/>
+  <path d="M142 94l48 43-28 30Z" fill="#e9a7ae"/>
+  <path d="M258 94l-48 43 28 30Z" fill="#e9a7ae"/>
+  <path d="M142 94l20 6 8 41Z" fill="#b8362b" opacity="0.75"/>
+  <path d="M258 94l-20 6-8 41Z" fill="#b8362b" opacity="0.75"/>
+  <path d="M158 178c12-10 26-10 38 0-8 14-28 14-38 0Z" fill="#252b4a"/>
+  <path d="M242 178c-12-10-26-10-38 0 8 14 28 14 38 0Z" fill="#252b4a"/>
+  <path d="M200 204l10 8-10 9-10-9Z" fill="#b8362b"/>
+  <path d="M184 226c10 8 22 8 32 0" fill="none" stroke="#b8362b" stroke-width="4" stroke-linecap="round"/>
+  <path d="M160 148c8 3 12 9 12 17M240 148c-8 3-12 9-12 17" fill="none" stroke="#b8362b" stroke-width="5" stroke-linecap="round"/>
+  <path d="M170 238l-24 14M230 238l24 14" stroke="#b8362b" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="200" cy="188" r="4" fill="#e6c170"/>
+  <g fill="#f3b7bd">
+    <path d="M88 114l7 20 20 7-20 7-7 20-7-20-20-7 20-7Z" opacity="0.7"/>
+    <path d="M308 246l5 14 14 5-14 5-5 14-5-14-14-5 14-5Z" opacity="0.55"/>
+  </g>
+</svg>

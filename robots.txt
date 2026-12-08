@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://yanet1592.github.io/akuma-kawaii/sitemap.xml

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-labelledby="t d">
+  <title id="t">Manga Hanami Volumen 1</title>
+  <desc id="d">Pila de tres tomos de manga con portadas roja, azul y rosa.</desc>
+  <circle cx="200" cy="188" r="140" fill="#2b3357" opacity="0.1"/>
+  <ellipse cx="200" cy="344" rx="108" ry="13" fill="#171b32" opacity="0.13"/>
+  <g transform="rotate(-4 200 300)">
+    <rect x="86" y="286" width="228" height="42" rx="6" fill="#fbf4ec" stroke="#d8c9b9" stroke-width="2"/>
+    <rect x="86" y="286" width="18" height="42" rx="4" fill="#b8362b"/>
+    <path d="M120 300h160M120 312h130" stroke="#d8c9b9" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g transform="rotate(5 200 260)">
+    <rect x="96" y="240" width="222" height="46" rx="6" fill="#fbf4ec" stroke="#d8c9b9" stroke-width="2"/>
+    <rect x="96" y="240" width="18" height="46" rx="4" fill="#e9a7ae"/>
+    <path d="M130 254h150M130 266h120" stroke="#d8c9b9" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g transform="rotate(-2 200 200)">
+    <rect x="108" y="106" width="184" height="170" rx="8" fill="#2b3357"/>
+    <rect x="120" y="118" width="160" height="146" rx="4" fill="#fbf4ec"/>
+    <circle cx="200" cy="166" r="34" fill="#e2603c"/>
+    <path d="M146 218c18-22 36-32 54-32s36 10 54 32v20H146Z" fill="#2b3357"/>
+    <path d="M158 222h84M158 232h84" stroke="#e9a7ae" stroke-width="4" stroke-linecap="round"/>
+    <rect x="108" y="106" width="20" height="170" rx="4" fill="#171b32"/>
+    <path d="M118 134v60" stroke="#fbf4ec" stroke-width="3" opacity="0.5"/>
+    <path d="M262 118v36" stroke="#b8362b" stroke-width="6"/>
+  </g>
+  <g fill="#e9a7ae">
+    <circle cx="88" cy="124" r="7"/><circle cx="98" cy="118" r="7"/><circle cx="94" cy="134" r="7"/><circle cx="84" cy="134" r="7"/><circle cx="80" cy="118" r="7"/>
+    <circle cx="318" cy="212" r="6"/><circle cx="326" cy="206" r="6"/><circle cx="324" cy="220" r="6"/><circle cx="316" cy="220" r="6"/><circle cx="313" cy="206" r="6"/>
+  </g>
+</svg>

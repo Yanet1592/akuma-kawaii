@@ -1344,7 +1344,7 @@ address {
 
 .footer__grid {
   display: grid;
-  grid-template-columns: 1.7fr 1fr 1fr 1.25fr;
+  grid-template-columns: 1.7fr 1fr 1.25fr;
   gap: 2.5rem;
   padding-bottom: 3rem;
 }
@@ -1409,6 +1409,10 @@ address {
   color: var(--terracotta-bright);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.footer__contact {
+  text-align: center;
 }
 
 .footer__contact p {

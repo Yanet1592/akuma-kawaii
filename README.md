@@ -10,7 +10,7 @@ El sitio está dividido en páginas separadas, todas con la misma cabecera, nave
 
 - **Inicio** (`index.html`): presentación de la tienda, accesos a cada sección y reseñas de clientes organizadas con CSS Grid.
 - **Productos** (`productos.html`): catálogo cargado con `fetch` desde la API REST de [Kitsu](https://kitsu.io/), más una colección local. Cada tarjeta muestra imagen, título y precio.
-- **Videos** (`videos.html`): video de YouTube integrado con un iframe.
+- **Videos** (`videos.html`): videos sobre la historia de Japón y del anime, más una pieza musical, integrados con iframes de YouTube.
 - **Contacto** (`contacto.html`): datos de contacto centrados y formulario con validación en JavaScript que envía a Formspree.
 - **Carrito:** se abre desde el header en cualquier página, permite agregar productos, cambiar cantidades, eliminar ítems, ver el total y simular la compra. Se guarda en `localStorage`.
 

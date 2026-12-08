@@ -1344,17 +1344,26 @@ address {
 
 .footer__grid {
   display: grid;
-  grid-template-columns: 1.7fr 1fr 1.25fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 2.5rem;
   padding-bottom: 3rem;
+  text-align: center;
+}
+
+.footer__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .footer__brand .brand {
+  margin-right: 0;
   margin-bottom: 1rem;
 }
 
 .footer__brand p {
   max-width: 36ch;
+  margin-inline: auto;
   font-size: 0.85rem;
   color: rgba(244, 234, 215, 0.62);
 }
@@ -1395,6 +1404,7 @@ address {
 
 .footer__col ul {
   display: grid;
+  justify-items: center;
   gap: 0.5rem;
   list-style: none;
 }
@@ -1412,6 +1422,9 @@ address {
 }
 
 .footer__contact {
+  grid-column: 1 / -1;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(244, 234, 215, 0.12);
   text-align: center;
 }
 
@@ -2013,20 +2026,7 @@ address {
   }
 
   .footer__grid {
-    grid-template-columns: 1.5fr 1fr 1fr;
-  }
-
-  .footer__contact {
-    grid-column: span 3;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.3rem 1rem;
-    padding-top: 1.4rem;
-    border-top: 1px solid rgba(244, 234, 215, 0.12);
-  }
-
-  .footer__contact h3 {
-    grid-column: span 3;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   @keyframes navDrop {
@@ -2141,6 +2141,37 @@ address {
 
   .footer__bottom {
     font-size: 0.68rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .container {
+    padding-inline: 0.85rem;
+  }
+
+  .header__inner {
+    gap: 0.45rem;
+  }
+
+  .header__actions {
+    gap: 0.4rem;
+  }
+
+  .brand {
+    gap: 0.45rem;
+  }
+
+  .brand__name {
+    font-size: 0.56rem;
+  }
+
+  .cart-toggle {
+    padding: 0 0.5rem;
+  }
+
+  .menu-toggle {
+    width: 40px;
+    height: 40px;
   }
 }
 

@@ -8,9 +8,8 @@ Tienda online ficticia de **anime y cultura japonesa** con estética *kawaii osc
 
 El sitio está dividido en páginas separadas, todas con la misma cabecera, navegación y footer:
 
-- **Inicio** (`index.html`): presentación de la tienda y accesos a cada sección.
+- **Inicio** (`index.html`): presentación de la tienda, accesos a cada sección y reseñas de clientes organizadas con CSS Grid.
 - **Productos** (`productos.html`): catálogo cargado con `fetch` desde la API REST de [Kitsu](https://kitsu.io/), más una colección local. Cada tarjeta muestra imagen, título y precio.
-- **Reseñas** (`resenas.html`): opiniones de clientes organizadas con CSS Grid.
 - **Videos** (`videos.html`): video de YouTube integrado con un iframe.
 - **Contacto** (`contacto.html`): datos de contacto centrados y formulario con validación en JavaScript que envía a Formspree.
 - **Carrito:** se abre desde el header en cualquier página, permite agregar productos, cambiar cantidades, eliminar ítems, ver el total y simular la compra. Se guarda en `localStorage`.
@@ -29,7 +28,6 @@ El sitio está dividido en páginas separadas, todas con la misma cabecera, nave
 /
 ├── index.html
 ├── productos.html
-├── resenas.html
 ├── videos.html
 ├── contacto.html
 ├── css/

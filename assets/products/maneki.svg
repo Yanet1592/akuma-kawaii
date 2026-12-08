@@ -1,37 +1,83 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-labelledby="t d">
   <title id="t">Maneki-neko de la suerte</title>
-  <desc id="d">Gato blanco de la suerte con collar rojo, moneda dorada y patita levantada.</desc>
+  <desc id="d">Gatito blanco de la suerte con ojos grandes y brillantes, sonrojo, moño rosa, collar con cascabel y moneda dorada.</desc>
   <defs>
-    <linearGradient id="mgold" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#f0c45c"/>
-      <stop offset="1" stop-color="#c58f1b"/>
+    <radialGradient id="glow" cx="50%" cy="42%" r="60%">
+      <stop offset="0" stop-color="#ffd166" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#ffd166" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="coin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe08a"/>
+      <stop offset="1" stop-color="#e0a72e"/>
     </linearGradient>
   </defs>
-  <circle cx="200" cy="186" r="142" fill="#b8362b" opacity="0.14"/>
-  <ellipse cx="200" cy="346" rx="94" ry="14" fill="#171b32" opacity="0.13"/>
-  <path d="M136 330c0-72 20-118 64-118s64 46 64 118Z" fill="#fbf4ec"/>
-  <path d="M136 330c0-30 4-56 12-76l104 76Z" fill="#f1e6d8" opacity="0.7"/>
-  <ellipse cx="200" cy="330" rx="64" ry="16" fill="#fbf4ec"/>
-  <circle cx="200" cy="160" r="62" fill="#fbf4ec"/>
-  <path d="M148 116l16-34 34 24Z" fill="#fbf4ec"/>
-  <path d="M252 116l-16-34-34 24Z" fill="#fbf4ec"/>
-  <path d="M154 112l9-19 19 14Z" fill="#e9a7ae"/>
-  <path d="M246 112l-9-19-19 14Z" fill="#e9a7ae"/>
-  <path d="M174 152c5-5 13-5 18 0-4 7-14 7-18 0Z" fill="#252b4a"/>
-  <path d="M226 152c-5-5-13-5-18 0 4 7 14 7 18 0Z" fill="#252b4a"/>
-  <path d="M200 164l7 6-7 6-7-6Z" fill="#b8362b"/>
-  <path d="M188 178c8 5 16 5 24 0" fill="none" stroke="#252b4a" stroke-width="3" stroke-linecap="round"/>
-  <path d="M160 168l-20 4M160 176l-20 10M240 168l20 4M240 176l20 10" stroke="#252b4a" stroke-width="2.5" stroke-linecap="round" opacity="0.55"/>
-  <path d="M142 224c6-34 32-52 58-52s52 18 58 52" fill="none" stroke="#fbf4ec" stroke-width="16"/>
-  <path d="M256 228c18-6 30-18 34-34 2-10-4-18-14-18-8 0-14 6-16 14" fill="none" stroke="#fbf4ec" stroke-width="16" stroke-linecap="round"/>
-  <path d="M272 168c6-4 14-2 16 4s-2 12-8 14" fill="#fbf4ec"/>
-  <path d="M154 240c14-10 28-10 42-2M204 238c14-8 28-8 42 2" fill="none" stroke="#b8362b" stroke-width="10" stroke-linecap="round"/>
-  <circle cx="200" cy="266" r="24" fill="url(#mgold)"/>
-  <circle cx="200" cy="266" r="16" fill="none" stroke="#a87914" stroke-width="2" opacity="0.45"/>
-  <path d="M192 266h16M200 258v16" stroke="#8a6210" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
-  <path d="M188 282c8 4 16 4 24 0" fill="none" stroke="#e6c170" stroke-width="3" stroke-linecap="round"/>
-  <g fill="#e6c170">
-    <path d="M96 132l4 12 12 4-12 4-4 12-4-12-12-4 12-4Z" opacity="0.8"/>
-    <path d="M308 268l4 12 12 4-12 4-4 12-4-12-12-4 12-4Z" opacity="0.6"/>
+
+  <circle cx="200" cy="190" r="162" fill="url(#glow)"/>
+
+  <!-- sombra -->
+  <ellipse cx="200" cy="344" rx="102" ry="15" fill="#0d0718" opacity=".35"/>
+
+  <!-- colita -->
+  <path d="M262 316c22 2 34-10 32-26-2-14-18-18-26-8" fill="none" stroke="#fff7fc" stroke-width="14" stroke-linecap="round"/>
+
+  <!-- cuerpo -->
+  <path d="M136 330c0-74 20-120 64-120s64 46 64 120Z" fill="#fff7fc"/>
+  <ellipse cx="200" cy="330" rx="64" ry="16" fill="#fff7fc"/>
+  <ellipse cx="200" cy="296" rx="40" ry="30" fill="#ffeef5"/>
+
+  <!-- patita levantada -->
+  <path d="M252 244c20-2 32-16 34-34 1-10-6-17-15-15-7 2-11 9-12 17" fill="none" stroke="#fff7fc" stroke-width="19" stroke-linecap="round"/>
+  <path d="M272 200c6-4 14-1 15 6 1 6-3 12-9 13" fill="#fff7fc"/>
+  <path d="M276 208l6 2M273 216l6 2" stroke="#e3c9d6" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- collar -->
+  <path d="M146 232c16 9 34 13 54 13s38-4 54-13" fill="none" stroke="#ff6f9f" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="200" cy="250" r="12" fill="url(#coin)"/>
+  <path d="M194 250h12M200 244v12" stroke="#a87914" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>
+
+  <!-- orejitas -->
+  <path d="M144 128l16-40 38 28Z" fill="#fff7fc"/>
+  <path d="M256 128l-16-40-38 28Z" fill="#fff7fc"/>
+  <path d="M152 122l9-21 20 15Z" fill="#ffc2e2"/>
+  <path d="M248 122l-9-21-20 15Z" fill="#ffc2e2"/>
+
+  <!-- cabeza -->
+  <circle cx="200" cy="168" r="66" fill="#fff7fc"/>
+
+  <!-- moñito kawaii -->
+  <g transform="translate(254 112)">
+    <path d="M0 0c-14-10-26-4-26 8s12 18 26 10c14 8 26 2 26-10S14-10 0 0Z" fill="#ff6f9f"/>
+    <circle cx="0" cy="9" r="6" fill="#ffd6ea"/>
   </g>
+
+  <!-- ojos grandes con brillo -->
+  <ellipse cx="176" cy="166" rx="12" ry="15" fill="#241331"/>
+  <ellipse cx="224" cy="166" rx="12" ry="15" fill="#241331"/>
+  <circle cx="179.5" cy="160" r="4.4" fill="#fff"/>
+  <circle cx="227.5" cy="160" r="4.4" fill="#fff"/>
+  <circle cx="172.5" cy="172" r="2.2" fill="#ff9ad2"/>
+  <circle cx="220.5" cy="172" r="2.2" fill="#ff9ad2"/>
+
+  <!-- sonrojo -->
+  <ellipse cx="154" cy="184" rx="11" ry="6.5" fill="#ff9ad2" opacity=".75"/>
+  <ellipse cx="246" cy="184" rx="11" ry="6.5" fill="#ff9ad2" opacity=".75"/>
+
+  <!-- nariz y boquita con colmillo -->
+  <path d="M194 182l6 5 6-5Z" fill="#ff6f9f"/>
+  <path d="M190 191c3 5 7 5 10 0s7-5 10 0" fill="none" stroke="#241331" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M191 191l3 4 2-4Z" fill="#fff"/>
+
+  <!-- bigotitos -->
+  <path d="M160 176l-24 4M160 184l-24 10M240 176l24 4M240 184l24 10" stroke="#c9aebd" stroke-width="2.4" stroke-linecap="round"/>
+
+  <!-- moneda de la suerte -->
+  <circle cx="200" cy="292" r="25" fill="url(#coin)"/>
+  <circle cx="200" cy="292" r="17" fill="none" stroke="#a87914" stroke-width="2" opacity=".5"/>
+  <path d="M200 284c-3-5-11-3-11 3 0 5 7 9 11 12 4-3 11-7 11-12 0-6-8-8-11-3Z" fill="#fff7fc"/>
+
+  <!-- corazones y destellos -->
+  <path d="M104 128c-5-7-15-5-15 3 0 7 9 12 15 16 6-4 15-9 15-16 0-8-10-10-15-3Z" fill="#ff9ad2"/>
+  <path d="M308 220l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z" fill="#ffd166"/>
+  <circle cx="86" cy="250" r="4" fill="#b18cff"/>
+  <path d="M318 140l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z" fill="#ff4fa8" opacity=".8"/>
 </svg>

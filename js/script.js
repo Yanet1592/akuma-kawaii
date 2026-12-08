@@ -1,7 +1,7 @@
 /* ==========================================================================
    Akuma Kawaii — script.js
-   El lado adorable y oscuro del mundo otaku. Catálogo vía Kitsu API (REST),
-   filtros, carrito persistente, validación del formulario y Formspree.
+   Catálogo vía Kitsu API (REST), carrito persistente con localStorage,
+   validación del formulario y envío a Formspree.
    ========================================================================== */
 
 "use strict";
@@ -11,12 +11,9 @@
    -------------------------------------------------------------------------- */
 const CONFIG = {
   apiBase: "https://kitsu.io/api/edge",
-  apiLimitAnime: 12,
-  apiLimitManga: 8,
+  apiLimitAnime: 8,
+  apiLimitManga: 4,
   cartKey: "akuma.cart.v1",
-  shippingThreshold: 75,
-  shippingCost: 6.9,
-  pageSize: 8,
   maxQty: 99,
 };
 
@@ -33,7 +30,7 @@ const CATEGORY_FALLBACK_IMAGES = {
   default: "assets/products/figura.svg",
 };
 
-/* Colección local: piezas propias que siempre acompañan al catálogo */
+/* Colección local: piezas propias que acompañan al catálogo de la API */
 const LOCAL_PRODUCTS = [
   {
     id: "local-1",
@@ -41,7 +38,6 @@ const LOCAL_PRODUCTS = [
     price: 44.9,
     category: "Peluches",
     image: "assets/akuma/peluche-akuma.jpg",
-    rating: { rate: 4.9, count: 210 },
   },
   {
     id: "local-2",
@@ -49,7 +45,6 @@ const LOCAL_PRODUCTS = [
     price: 79.9,
     category: "Audio",
     image: "assets/akuma/audifonos-gato.jpg",
-    rating: { rate: 4.8, count: 164 },
   },
   {
     id: "local-3",
@@ -57,7 +52,6 @@ const LOCAL_PRODUCTS = [
     price: 29.9,
     category: "Hogar",
     image: "assets/akuma/pocion-magica.jpg",
-    rating: { rate: 4.9, count: 138 },
   },
   {
     id: "local-4",
@@ -65,7 +59,6 @@ const LOCAL_PRODUCTS = [
     price: 64.9,
     category: "Figuras",
     image: "assets/products/figura.svg",
-    rating: { rate: 4.9, count: 128 },
   },
   {
     id: "local-5",
@@ -73,7 +66,6 @@ const LOCAL_PRODUCTS = [
     price: 24.9,
     category: "Pósters",
     image: "assets/products/poster.svg",
-    rating: { rate: 4.8, count: 96 },
   },
   {
     id: "local-6",
@@ -81,7 +73,6 @@ const LOCAL_PRODUCTS = [
     price: 16.9,
     category: "Manga",
     image: "assets/products/manga.svg",
-    rating: { rate: 4.7, count: 74 },
   },
   {
     id: "local-7",
@@ -89,7 +80,6 @@ const LOCAL_PRODUCTS = [
     price: 39.9,
     category: "Hogar",
     image: "assets/products/ramen.svg",
-    rating: { rate: 4.8, count: 63 },
   },
   {
     id: "local-8",
@@ -97,7 +87,6 @@ const LOCAL_PRODUCTS = [
     price: 54.5,
     category: "Hogar",
     image: "assets/products/matcha.svg",
-    rating: { rate: 4.9, count: 51 },
   },
   {
     id: "local-9",
@@ -105,7 +94,6 @@ const LOCAL_PRODUCTS = [
     price: 89,
     category: "Ropa",
     image: "assets/products/haori.svg",
-    rating: { rate: 4.8, count: 42 },
   },
   {
     id: "local-10",
@@ -113,7 +101,6 @@ const LOCAL_PRODUCTS = [
     price: 34.9,
     category: "Accesorios",
     image: "assets/products/maneki.svg",
-    rating: { rate: 4.9, count: 87 },
   },
 ];
 
@@ -123,14 +110,10 @@ const LOCAL_PRODUCTS = [
 const state = {
   products: [],
   cart: [],
-  category: "all",
-  query: "",
-  visible: CONFIG.pageSize,
   usingFallback: false,
   cartOpen: false,
   lastFocus: null,
   closeTimer: null,
-  toastTimer: null,
 };
 
 const els = {};
@@ -140,13 +123,7 @@ const money = new Intl.NumberFormat("en-US", {
   currency: "USD",
 });
 
-const compactNumber = new Intl.NumberFormat("es-AR", {
-  notation: "compact",
-  maximumFractionDigits: 1,
-});
-
 const formatPrice = (value) => money.format(Number(value) || 0);
-const formatCount = (value) => compactNumber.format(Number(value) || 0);
 
 const escapeHtml = (value) =>
   String(value).replace(/[&<>"']/g, (char) => {
@@ -156,24 +133,8 @@ const escapeHtml = (value) =>
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
-const normalizeText = (value) =>
-  String(value)
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
-
-const truncate = (value, length) => {
-  const text = String(value);
-  return text.length > length ? `${text.slice(0, length).trim()}…` : text;
-};
-
 const prefersReducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-function getCategoryLabel(category) {
-  if (!category) return "General";
-  return category.charAt(0).toUpperCase() + category.slice(1);
-}
 
 function getFallbackImage(category) {
   return CATEGORY_FALLBACK_IMAGES[category] || CATEGORY_FALLBACK_IMAGES.default;
@@ -193,30 +154,20 @@ function cacheDom() {
   els.cartList = document.getElementById("cart-list");
   els.cartEmpty = document.getElementById("cart-empty");
   els.cartFoot = document.getElementById("cart-foot");
-  els.cartSubtotal = document.getElementById("cart-subtotal");
-  els.cartShipping = document.getElementById("cart-shipping");
   els.cartTotal = document.getElementById("cart-total");
-  els.cartHint = document.getElementById("cart-hint");
   els.checkoutBtn = document.getElementById("checkout-btn");
   els.continueShopping = document.getElementById("continue-shopping");
   els.emptyShop = document.getElementById("empty-shop");
   els.cartSuccess = document.getElementById("cart-success");
-  els.orderId = document.getElementById("order-id");
   els.successClose = document.getElementById("success-close");
 
   els.productGrid = document.getElementById("product-grid");
-  els.productFilters = document.getElementById("product-filters");
-  els.productSearch = document.getElementById("product-search");
   els.resultsInfo = document.getElementById("results-info");
-  els.productsFooter = document.getElementById("products-footer");
-  els.loadMore = document.getElementById("load-more");
 
   els.contactForm = document.getElementById("contact-form");
   els.formStatus = document.getElementById("form-status");
   els.submitBtn = document.getElementById("submit-btn");
 
-  els.toast = document.getElementById("toast");
-  els.toastMessage = document.getElementById("toast-message");
   els.year = document.getElementById("year");
 }
 
@@ -256,13 +207,8 @@ function saveCart() {
 
 const getCartCount = () => state.cart.reduce((total, item) => total + item.qty, 0);
 
-const getCartSubtotal = () =>
+const getCartTotal = () =>
   state.cart.reduce((total, item) => total + item.price * item.qty, 0);
-
-function getShipping(subtotal) {
-  if (state.cart.length === 0) return 0;
-  return subtotal >= CONFIG.shippingThreshold ? 0 : CONFIG.shippingCost;
-}
 
 /* --------------------------------------------------------------------------
    Carrito: operaciones
@@ -286,7 +232,6 @@ function addToCart(product) {
   saveCart();
   updateCartUI();
   pulseBadge();
-  showToast(`Se agregó “${truncate(product.title, 42)}” al carrito.`);
 }
 
 function removeCartItem(id) {
@@ -296,7 +241,6 @@ function removeCartItem(id) {
   state.cart = state.cart.filter((entry) => entry.id !== id);
   saveCart();
   updateCartUI();
-  showToast(`Quitaste “${truncate(item.title, 42)}” del carrito.`);
   els.cartClose.focus();
 }
 
@@ -353,8 +297,7 @@ function updateCartUI() {
 
 function updateCartSummary() {
   const count = getCartCount();
-  const subtotal = getCartSubtotal();
-  const shipping = getShipping(subtotal);
+  const total = getCartTotal();
   const isEmpty = state.cart.length === 0;
 
   if (els.cartCount) els.cartCount.textContent = String(count);
@@ -368,26 +311,7 @@ function updateCartSummary() {
 
   if (els.cartEmpty) els.cartEmpty.hidden = !isEmpty;
   if (els.cartFoot) els.cartFoot.hidden = isEmpty;
-
-  if (els.cartSubtotal) els.cartSubtotal.textContent = formatPrice(subtotal);
-  if (els.cartShipping) {
-    els.cartShipping.textContent = isEmpty
-      ? "—"
-      : shipping === 0
-        ? "Gratis"
-        : formatPrice(shipping);
-  }
-  if (els.cartTotal) els.cartTotal.textContent = formatPrice(subtotal + shipping);
-
-  if (els.cartHint) {
-    if (isEmpty || subtotal >= CONFIG.shippingThreshold) {
-      els.cartHint.textContent = "¡Tenés envío gratis!";
-    } else {
-      els.cartHint.textContent = `Te faltan ${formatPrice(
-        CONFIG.shippingThreshold - subtotal
-      )} para el envío gratis.`;
-    }
-  }
+  if (els.cartTotal) els.cartTotal.textContent = formatPrice(total);
 }
 
 function cartItemTemplate(item) {
@@ -493,22 +417,21 @@ function closeCart() {
 function finishPurchase() {
   if (state.cart.length === 0) return;
 
-  const orderNumber = `AKM-${Math.floor(10000 + Math.random() * 90000)}`;
-  els.orderId.textContent = `#${orderNumber}`;
-
   state.cart = [];
   saveCart();
   updateCartUI();
 
   els.cartSuccess.hidden = false;
   els.successClose.focus();
-  showToast("Compra simulada con éxito. ¡Gracias!");
 }
 
 function scrollToProducts() {
   closeCart();
   const section = document.getElementById("productos");
-  if (!section) return;
+  if (!section) {
+    window.location.href = "productos.html";
+    return;
+  }
   window.setTimeout(() => {
     section.scrollIntoView({
       behavior: prefersReducedMotion() ? "auto" : "smooth",
@@ -518,22 +441,7 @@ function scrollToProducts() {
 }
 
 /* --------------------------------------------------------------------------
-   Toast
-   -------------------------------------------------------------------------- */
-function showToast(message) {
-  if (!els.toast || !els.toastMessage) return;
-
-  clearTimeout(state.toastTimer);
-  els.toastMessage.textContent = message;
-  els.toast.classList.add("is-visible");
-
-  state.toastTimer = window.setTimeout(() => {
-    els.toast.classList.remove("is-visible");
-  }, 3000);
-}
-
-/* --------------------------------------------------------------------------
-   Productos: API, filtros y render
+   Productos: API y render
    -------------------------------------------------------------------------- */
 /* Precio determinista a partir de la puntuación y la popularidad en Kitsu */
 function priceFromRating(base, extra, rating, users) {
@@ -575,10 +483,6 @@ function mapKitsuItem(item, kind) {
       : priceFromRating(11.9, 5, score, users),
     category: isPoster ? "Pósters" : "Manga",
     image,
-    rating: {
-      rate: clamp(Number.isFinite(score) ? score / 20 : 4.5, 0, 5),
-      count: Math.max(0, Math.trunc(Number.isFinite(users) ? users : 0)),
-    },
     remote: true,
   };
 }
@@ -620,95 +524,41 @@ function renderSkeletons() {
   ).join("");
 }
 
-function renderFilters() {
-  if (!els.productFilters) return;
-
-  const categories = Array.from(new Set(state.products.map((product) => product.category)));
-  if (state.category !== "all" && !categories.includes(state.category)) {
-    state.category = "all";
-  }
-
-  const filters = [{ value: "all", label: "Todos" }].concat(
-    categories.map((category) => ({
-      value: category,
-      label: getCategoryLabel(category),
-    }))
-  );
-
-  els.productFilters.innerHTML = filters
-    .map(
-      (filter) => `
-        <button type="button" class="filter-btn" data-filter="${escapeHtml(filter.value)}"
-          aria-pressed="${state.category === filter.value}">${escapeHtml(filter.label)}</button>
-      `
-    )
-    .join("");
-}
-
 function renderProducts() {
   if (!els.productGrid) return;
 
-  const filtered = getFilteredProducts();
-  const visible = filtered.slice(0, state.visible);
-  const total = filtered.length;
-
+  const total = state.products.length;
   els.productGrid.setAttribute("aria-busy", "false");
 
   if (total === 0) {
     els.productGrid.innerHTML = `
       <div class="empty-state">
-        <h3>No encontramos productos</h3>
-        <p>Probá con otra búsqueda o quitá los filtros para ver todo el catálogo.</p>
-        <button type="button" class="btn btn--ghost" data-clear-filters>Ver todo el catálogo</button>
+        <h3>No hay productos disponibles</h3>
+        <p>No pudimos cargar el catálogo. Recargá la página para volver a intentarlo.</p>
       </div>
     `;
-    els.resultsInfo.textContent = "0 productos encontrados.";
-    els.productsFooter.hidden = true;
+    if (els.resultsInfo) els.resultsInfo.textContent = "0 productos disponibles.";
     return;
   }
 
   const suffix = state.usingFallback
-    ? " · colección local (sin conexión a la API)"
+    ? " · colección local (la API no está disponible)"
     : " · incluye pósters y mangas de Kitsu";
-  els.resultsInfo.textContent = `Mostrando ${visible.length} de ${total} productos${suffix}.`;
+  if (els.resultsInfo) {
+    els.resultsInfo.textContent = `Mostrando ${total} productos${suffix}.`;
+  }
 
-  els.productGrid.innerHTML = visible
+  els.productGrid.innerHTML = state.products
     .map((product, index) => productCardTemplate(product, index))
     .join("");
-
-  const remaining = total - state.visible;
-  els.productsFooter.hidden = remaining <= 0;
-  if (remaining > 0) {
-    els.loadMore.textContent = `Ver más productos (${remaining})`;
-  }
-}
-
-function getFilteredProducts() {
-  const query = normalizeText(state.query.trim());
-
-  return state.products.filter((product) => {
-    const matchesCategory =
-      state.category === "all" || product.category === state.category;
-    if (!matchesCategory) return false;
-    if (!query) return true;
-
-    const haystack = normalizeText(
-      `${product.title} ${getCategoryLabel(product.category)}`
-    );
-    return haystack.includes(query);
-  });
 }
 
 function productCardTemplate(product, index) {
-  const rate = Number(product.rating.rate) || 0;
-  const count = Number(product.rating.count) || 0;
-  const fullStars = clamp(Math.round(rate), 0, 5);
   const image = product.image || getFallbackImage(product.category);
 
   return `
     <article class="product-card" style="--i:${index}">
       <div class="product-card__media">
-        <span class="product-card__tag">${escapeHtml(getCategoryLabel(product.category))}</span>
         <img
           src="${escapeHtml(image)}"
           alt="${escapeHtml(product.title)}"
@@ -720,13 +570,6 @@ function productCardTemplate(product, index) {
       </div>
       <div class="product-card__body">
         <h3 class="product-card__title">${escapeHtml(product.title)}</h3>
-        <p class="product-card__rating">
-          <span class="product-card__stars" aria-hidden="true">${"★".repeat(
-            fullStars
-          )}<span class="stars--dim">${"★".repeat(5 - fullStars)}</span></span>
-          <span>${rate.toFixed(1)} (${formatCount(count)})</span>
-          <span class="sr-only">de 5 estrellas</span>
-        </p>
         <div class="product-card__foot">
           <span class="product-card__price">${formatPrice(product.price)}</span>
           <button type="button" class="add-btn" data-add="${escapeHtml(product.id)}"
@@ -793,12 +636,6 @@ async function loadProducts() {
   ];
   state.usingFallback = apiProducts.length === 0;
 
-  if (state.usingFallback) {
-    showToast("No pudimos conectar con la API. Mostramos la colección local.");
-  }
-
-  state.visible = CONFIG.pageSize;
-  renderFilters();
   renderProducts();
 }
 
@@ -891,11 +728,10 @@ async function submitContactForm(event) {
 
   const endpoint = els.contactForm.getAttribute("action") || "";
 
-  /* El formulario queda listo, pero necesita el ID real de Formspree. */
   if (endpoint.includes("YOUR_FORM_ID")) {
     els.formStatus.className = "form-status is-info";
     els.formStatus.textContent =
-      "Formulario validado. Para activar el envío real, reemplazá YOUR_FORM_ID en la acción del formulario por tu ID de Formspree (pasos en el README).";
+      "Formulario validado. Para activar el envío real, reemplazá YOUR_FORM_ID por tu ID de Formspree.";
     return;
   }
 
@@ -914,11 +750,10 @@ async function submitContactForm(event) {
 
     if (response.ok) {
       els.contactForm.reset();
-      ["name", "email", "message"].forEach((name) => setFieldError(name, ""));
+      clearFieldErrors();
       els.formStatus.className = "form-status is-success";
       els.formStatus.textContent =
         "¡Mensaje enviado! Gracias por escribirnos; te respondemos dentro de las 24 h hábiles.";
-      showToast("Mensaje enviado correctamente.");
     } else {
       let detail = "";
       try {
@@ -985,70 +820,12 @@ function initHeader() {
     if (window.innerWidth > 960) closeMenu();
   });
 
-  const sectionIds = ["inicio", "productos", "resenas", "galeria", "videos", "contacto"];
-  const navLinks = Array.from(els.navList.querySelectorAll('a[href^="#"]'));
-
-  const updateActiveNav = () => {
-    const marker = window.scrollY + 150;
-    let current = "inicio";
-
-    sectionIds.forEach((id) => {
-      const section = document.getElementById(id);
-      if (section && section.offsetTop <= marker) current = id;
-    });
-
-    navLinks.forEach((link) => {
-      const isCurrent = link.getAttribute("href") === `#${current}`;
-      link.classList.toggle("is-active", isCurrent);
-      if (isCurrent) {
-        link.setAttribute("aria-current", "location");
-      } else {
-        link.removeAttribute("aria-current");
-      }
-    });
-  };
-
-  let ticking = false;
   const onScroll = () => {
     els.header.classList.toggle("is-scrolled", window.scrollY > 8);
-
-    if (!ticking) {
-      window.requestAnimationFrame(() => {
-        updateActiveNav();
-        ticking = false;
-      });
-      ticking = true;
-    }
   };
 
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
-}
-
-/* --------------------------------------------------------------------------
-   Reveal al hacer scroll (progresivo: sin JS el contenido queda visible)
-   -------------------------------------------------------------------------- */
-function initReveal() {
-  const items = document.querySelectorAll("[data-reveal]");
-  if (!items.length) return;
-  if (!("IntersectionObserver" in window) || prefersReducedMotion()) return;
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
-  );
-
-  items.forEach((item) => {
-    item.classList.add("reveal");
-    observer.observe(item);
-  });
 }
 
 /* --------------------------------------------------------------------------
@@ -1132,49 +909,9 @@ function initCartEvents() {
 }
 
 function initProductEvents() {
-  els.productFilters.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-filter]");
-    if (!button) return;
-
-    state.category = button.dataset.filter;
-    state.visible = CONFIG.pageSize;
-    els.productFilters.querySelectorAll("[data-filter]").forEach((filterButton) => {
-      filterButton.setAttribute(
-        "aria-pressed",
-        String(filterButton.dataset.filter === state.category)
-      );
-    });
-    renderProducts();
-  });
-
-  els.productSearch.addEventListener("input", (event) => {
-    state.query = event.target.value;
-    state.visible = CONFIG.pageSize;
-    renderProducts();
-  });
-
-  els.loadMore.addEventListener("click", () => {
-    state.visible += CONFIG.pageSize;
-    renderProducts();
-  });
+  if (!els.productGrid) return;
 
   els.productGrid.addEventListener("click", (event) => {
-    const clearButton = event.target.closest("[data-clear-filters]");
-    if (clearButton) {
-      state.category = "all";
-      state.query = "";
-      state.visible = CONFIG.pageSize;
-      els.productSearch.value = "";
-      els.productFilters.querySelectorAll("[data-filter]").forEach((button) => {
-        button.setAttribute(
-          "aria-pressed",
-          String(button.dataset.filter === "all")
-        );
-      });
-      renderProducts();
-      return;
-    }
-
     const addButton = event.target.closest("[data-add]");
     if (!addButton) return;
 
@@ -1229,12 +966,11 @@ function init() {
   updateCartUI();
 
   initHeader();
-  initReveal();
   initCartEvents();
   initProductEvents();
   initContactForm();
 
-  loadProducts();
+  if (els.productGrid) loadProducts();
 }
 
 init();
